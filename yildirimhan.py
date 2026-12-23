@@ -53,8 +53,8 @@ def mat(name, rgb, metal=0.0, rough=0.5):
         bsdf.inputs["Roughness"].default_value = rough
     return m
 M_WHITE = mat("Beyaz", (0.93, 0.93, 0.91), 0, 0.35)
-M_GOLD = mat("Turuncu", (0.80, 0.24, 0.010), 0.05, 0.5)    # bantlar, dikdortgenler (fotografta turuncu)
-M_TEXT = mat("Yazi_altin", (0.50, 0.30, 0.020), 0.4, 0.4)  # YILDIRIMHAN, tugra, imza
+M_GOLD = mat("Hardal_altin", (0.76, 0.47, 0.045), 0.15, 0.45)  # bantlar, dikdortgenler
+M_TEXT = mat("Yazi_altin", (0.50, 0.30, 0.020), 0.4, 0.4)  # tugra, imza
 M_YEL = mat("Sari_bobin", (0.72, 0.45, 0.025), 0.0, 0.75)  # hardal sarisi kapitone sargi
 M_DARK = mat("Koyu_gri", (0.12, 0.12, 0.12), 0.7, 0.4)
 M_BRONZE = mat("Nozul_dis", (0.24, 0.27, 0.21), 0.7, 0.4)
@@ -66,12 +66,12 @@ def link(obj, m=None):
     if m: obj.data.materials.append(m)
     return obj
 
-def revolve(name, prof, seg=SEG, m=None):
+def revolve(name, prof, seg=SEG, m=None, kapali=False):
     bm = bmesh.new(); rings = []
     for r, z in prof:
         if r < 1e-6: rings.append([bm.verts.new((0, 0, z))])
         else: rings.append([bm.verts.new((r * math.cos(2 * math.pi * i / seg), r * math.sin(2 * math.pi * i / seg), z)) for i in range(seg)])
-    for a, b in zip(rings, rings[1:]):
+    for a, b in zip(rings, rings[1:] + (rings[:1] if kapali else [])):   # kapali: halka kesit, son nokta ilkine baglanir
         if len(a) == 1 and len(b) == 1: continue
         if len(a) == 1:
             for i in range(seg): bm.faces.new((a[0], b[i], b[(i + 1) % seg]))
@@ -254,7 +254,7 @@ for i in range(30, -1, -1):
 eng_prof.append((EXIT_R, 0.0)); eng_prof.append((EXIT_R, 0.35))   # cikis dudagi
 for i in range(1, 31):
     z = NZ_L * i / 30
-    eng_prof.append((r_out(z) + (0.12 if i % 6 == 0 else 0), z))  # nozul sogutma halkalari
+    eng_prof.append((r_out(z), z))
 # disli kutusu (koyu gri), basamaklar
 eng_prof += [(1.75, GB0), (1.75, GB0 + 0.5), (2.05, GB0 + 0.5), (2.05, GB0 + 1.3), (1.85, GB0 + 1.3),
              (1.85, GB0 + 1.7), (2.15, GB0 + 1.7), (2.15, GB1 - 0.1), (2.3, GB1)]
@@ -267,12 +267,18 @@ for i in range(n_coil):
 eng_prof += [(2.65, CO1 - 0.2), (2.3, CO1), (2.2, CO1), (2.2, MT1), (PEG_R, MT1),
              (PEG_R, PEG1 - 0.3), (PEG_R - 0.3, PEG1), (0, PEG1)]
 eng_proto = revolve("motor_proto", eng_prof, seg=96)
+duz = [v.co.copy() for v in eng_proto.data.vertices]    # sirtsiz hali, stand yuksekligi bundan
+for v in eng_proto.data.vertices:    # dis yuzde 16 boyuna sirt (disa dogru, et incelmez), bogaza dogru soner
+    rr = math.hypot(v.co.x, v.co.y); z = v.co.z
+    if z < NZ_L and rr > (r_in(z) + r_out(z)) / 2:
+        k = 1 + 0.26 * min(1.0, (NZ_L - z) / (0.45 * NZ_L)) * max(0.0, math.cos(16 * math.atan2(v.co.y, v.co.x)) + 0.35) / 1.35 / rr
+        v.co.x *= k; v.co.y *= k
 # yuzlere renk: ic kirmizi, dis bronz, disli koyu, bobin sari, flans koyu
 eng_proto.data.materials.clear()
 for m in (M_BRONZE, M_RED, M_DARK, M_YEL): eng_proto.data.materials.append(m)
 for f in eng_proto.data.polygons:
     c = f.center; rr = math.hypot(c.x, c.y)
-    if c.z < NZ_L + 0.3: f.material_index = 1 if rr < (r_in(max(0, min(NZ_L, c.z))) + r_out(max(0, min(NZ_L, c.z)))) / 2 + 0.02 else 0
+    if c.z < NZ_L + 0.3: f.material_index = 1 if rr < (r_in(max(0, min(NZ_L, c.z))) + r_out(max(0, min(NZ_L, c.z)))) / 2 - 0.05 else 0
     elif c.z < GB1: f.material_index = 2
     elif c.z < CO1 - 0.1: f.material_index = 3
     else: f.material_index = 2
@@ -284,7 +290,7 @@ MT1s = MT1 * K
 # =====================================================================
 mounts = []   # (P, w, rot)
 for k in range(4):
-    a = math.pi / 4 + k * math.pi / 2
+    a = k * math.pi / 2
     u = Vector((math.cos(a), math.sin(a), 0)); t = Vector((-math.sin(a), math.cos(a), 0))
     w = Vector((-math.sin(CANT) * u.x, -math.sin(CANT) * u.y, math.cos(CANT)))
     P = Vector((ENG_OFF * K * u.x, ENG_OFF * K * u.y, 0)) - 1.0 * K * w
@@ -306,10 +312,6 @@ for i in range(1, 9):   # yuvarlatilmis arka kenar
     body_prof.append((R - 1.1 + 1.1 * math.sin(a), 1.1 - 1.1 * math.cos(a)))
 body_prof += [(R, BODY_L - 0.3), (R - 0.3, BODY_L), (0, BODY_L)]
 body = revolve("2_Govde", body_prof, m=M_WHITE)
-body.data.materials.append(M_BLACK)
-for f in body.data.polygons:      # arka siyah kenar
-    if f.center.z < 1.0 and math.hypot(f.center.x, f.center.y) > R - 1.3: f.material_index = 1
-
 # arka perde: motor tablalari, merkez kapak, cıvatalar, boru demetleri
 aft_parts = []
 for P, w, rot in mounts:
@@ -323,18 +325,18 @@ for P, w, rot in mounts:
 hub = revolve("merkez", [(0, -1.4), (1.1, -1.4), (1.4, -1.0), (1.4, 0.4), (0, 0.4)], seg=64)
 aft_parts.append(hub)
 for k in range(4):     # motorlar arasi yakit/oksitleyici borulari (merkezden disa)
-    a = k * math.pi / 2
+    a = math.pi / 4 + k * math.pi / 2
     tube = revolve("boru", [(0, 0), (0.45, 0), (0.45, 1), (0, 1)], seg=16)
     L = 5.0 * K; tube.data.transform(Matrix.Diagonal((1, 1, L, 1)))
     rot = Matrix.Rotation(a, 3, 'Z') @ Matrix.Rotation(math.pi / 2, 3, 'Y')
     place(tube, rot, Vector((1.2 * math.cos(a), 1.2 * math.sin(a), -0.35)))
     aft_parts.append(tube)
-aft = join("2b_Arka_perde_detay", aft_parts, M_DARK)
+aft = join("2b_Arka_perde_detay", aft_parts, M_WHITE)
 for o in aft_parts: bpy.data.objects.remove(o, do_unlink=True)
 
 holes = []
 for P, w, rot in mounts:
-    h = revolve("delik", [(0, 0), (HOLE_R + 0.2, 0), (HOLE_R + 0.2, 0.2), (HOLE_R, 0.4), (HOLE_R, HOLE_D + 0.2), (0, HOLE_D + 0.2)], seg=48)
+    h = revolve("delik", [(0, 0), (HOLE_R + 0.2, 0), (HOLE_R + 0.2, 0.2), (HOLE_R, 0.4), (HOLE_R, HOLE_D + 0.2), (0, HOLE_D + 0.2)], seg=64)
     place(h, rot, P - 0.2 * w); holes.append(h)
 holes_obj = join("delikler", holes)
 for o in holes: bpy.data.objects.remove(o, do_unlink=True)
@@ -353,10 +355,11 @@ band_z = [0.9 + k * (BODY_L - 0.9) / N_SEG for k in range(N_SEG)]
 SEG = (BODY_L - 0.9) / N_SEG
 marks = []
 texts = []   # yazi/tugra ayri renk
-for z in band_z:     # altin bantlar (kenarlarinda ince cizgi)
-    marks.append(revolve("bant", [(0, z - BAND_W / 2), (R + BAND_H, z - BAND_W / 2), (R + BAND_H, z - BAND_W / 2 + 0.2),
+for i, z in enumerate(band_z):     # altin bantlar (kenarlarinda ince cizgi); arkadaki halka, arka yuzun ortasi beyaz
+    ic, z0 = (R - 0.7, -0.05) if i == 0 else (0, z - BAND_W / 2)
+    marks.append(revolve("bant", [(ic, z0), (R + BAND_H, z0), (R + BAND_H, z - BAND_W / 2 + 0.2),
                                   (R + BAND_H - 0.08, z - BAND_W / 2 + 0.28), (R + BAND_H - 0.08, z + BAND_W / 2 - 0.28),
-                                  (R + BAND_H, z + BAND_W / 2 - 0.2), (R + BAND_H, z + BAND_W / 2), (0, z + BAND_W / 2)]))
+                                  (R + BAND_H, z + BAND_W / 2 - 0.2), (R + BAND_H, z + BAND_W / 2), (ic, z + BAND_W / 2)], kapali=i == 0))
 def r_body(z): return R
 def seg_z(i, frac): return band_z[i] + frac * SEG       # i. bolumde (arkadan 0) eksenel konum
 # yazili bolumlerin onundeki bantta percin sirasi (yakin cekim fotograf): arka yazi -> bant 1, tugrali -> bant 6
@@ -413,7 +416,10 @@ if os.path.exists(tug_path):
 
 body_marks = join("2a_Govde_altin_isaretler", [m for m in marks], M_GOLD)
 for o in marks: bpy.data.objects.remove(o, do_unlink=True)
+siyah = sum(len(t.data.polygons) for t in texts[:2])     # iki YILDIRIMHAN yazisi fotografta siyah, tugra altin
 body_text = join("2d_Govde_yazi", texts, M_TEXT)
+body_text.data.materials.append(M_BLACK)
+for f in list(body_text.data.polygons)[:siyah]: f.material_index = 1
 for o in texts: bpy.data.objects.remove(o, do_unlink=True)
 body_details = join("2c_Govde_kapaklar", details, M_WHITE)
 for o in details: bpy.data.objects.remove(o, do_unlink=True)
@@ -482,6 +488,7 @@ for o in (body, aft, body_marks, body_text, body_details, *engines):
 for o in (nose, nose_gold, nose_text):
     o.location.z = EXT + BODY_L; o.parent = assy
 bpy.data.objects.remove(eng_proto, do_unlink=True)
+duz = [rot @ (co * K - Vector((0, 0, MT1s))) + P + Vector((0, 0, EXT)) for P, w, rot in mounts for co in duz]
 
 bpy.context.view_layer.update()
 pts = [o.matrix_world @ v.co for o in (body, nose, nose_gold, *engines) for v in o.data.vertices]
@@ -502,8 +509,10 @@ ET_D = 0.3                    # etiket derinligi
 OTS_H = 0.4                   # imza kabartmasi
 # yazilar izleyiciye (-Y) baksin: once Z etrafinda -90, sonra Y etrafinda (90-ANG)
 Rm = (Matrix.Rotation(math.pi / 2 - ANG, 4, 'Y') @ Matrix.Rotation(-math.pi / 2, 4, 'Z'))
-zmin = min((Rm @ p).z for p in pts)
-DISP = Matrix.Translation((0, 0, FOOT_T + 5.0 - zmin)) @ Rm     # en alt nozul tabandan 5 mm yukarda
+# stand yuksekligi motorlar 45 derecede ve sirtsizken hesaplanan haliyle kalir
+duz += [o.matrix_world @ v.co for o in (body, nose, nose_gold) for v in o.data.vertices]
+zmin = min((Rm @ Matrix.Rotation(math.pi / 4, 4, 'Z') @ p).z for p in duz)
+DISP = Matrix.Translation((0, 0, FOOT_T + 5.0 - zmin)) @ Rm
 def axis_pt(s): return DISP @ Vector((0, 0, s))
 LOCK_BAND = 2                                   # arka ayagin oturdugu bant (arkadan)
 LZ = EXT + band_z[LOCK_BAND]
@@ -633,6 +642,16 @@ def export_part(fname, base, adds=(), subs=(), rot=None, keep=None, orta=False):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bmesh.ops.triangulate(bm, faces=bm.faces)
     bm.normal_update()
+    gorulen = set()      # komsu motor deliginin kestigi flans civatalarindan havada kalan kirintilar
+    for v0 in list(bm.verts):
+        if not v0.is_valid or v0 in gorulen: continue
+        ada, sira = {v0}, [v0]
+        while sira:
+            for e in sira.pop().link_edges:
+                for v in e.verts:
+                    if v not in ada: ada.add(v); sira.append(v)
+        gorulen |= ada
+        if len(ada) < 60: bmesh.ops.delete(bm, geom=list(ada), context='VERTS')
     for e in [e for e in bm.edges if len(e.link_faces) == 4]:   # ucgenlemede cakisan kosegen: bir cifti ortadan bol
         f0, *diger = e.link_faces
         cift = (f0, max(diger, key=lambda f: f.normal.dot(f0.normal)))
@@ -796,7 +815,7 @@ temizle()
 renkler = [mat(f"k{n}", rgb) for n, rgb in enumerate(((0.05, 0.22, 0.65), (0.75, 0.04, 0.03), (0.04, 0.42, 0.12),
                                                       (0.85, 0.55, 0.02), (0.85, 0.20, 0.01), (0.30, 0.08, 0.45)))]
 mavi, kirmizi, yesil, sari, turuncu, mor = renkler
-kesit_kutu = box_mesh("yari", (600, 300, 600), (0, -150, 0)); sc.collection.objects.unlink(kesit_kutu)
+kesit_kutu = box_mesh("yari", (600, 300, 600), (0, -150.004, 0)); sc.collection.objects.unlink(kesit_kutu)   # kesim yuzu ag koseleriyle cakismasin
 def kesit(me, M, renk):
     o = ekle(me, M, renk)
     b = link(bpy.data.objects.new("y", kesit_kutu.data.copy())); boolean(o, b, 'DIFFERENCE'); bpy.data.objects.remove(b, do_unlink=True)
@@ -804,7 +823,7 @@ def kesit(me, M, renk):
     o.data.materials.clear(); o.data.materials.append(renk); o.data.materials.append(mat("koyu", tuple(0.3 * x for x in renk.diffuse_color[:3])))
     for f in o.data.polygons: f.material_index = 0 if abs(f.center.y) < 0.01 and abs(f.normal.y) > 0.99 else 1
 orta_x = (axis_pt(LZ).x + axis_pt(EXT + seg_z(7, 0.25)).x) / 2
-yat = Matrix.Translation((orta_x - TOTAL / 2, 0, 80)) @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Rotation(-math.pi / 4, 4, 'Z')
+yat = Matrix.Translation((orta_x - TOTAL / 2, 0, 80)) @ Matrix.Rotation(math.pi / 2, 4, 'Y') 
 def govdede(z=0.0): return yat @ Matrix.Translation((0, 0, EXT + z))
 kesit(KATI["2a_govde_alt"], govdede(), mavi)
 kesit(KATI["4_govde_pimi"], govdede(SPLIT), kirmizi)

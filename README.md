@@ -20,6 +20,9 @@ Python scriptiyle (`yildirimhan.py`) üretilir; standıyla birlikte sergilemek i
 
 ![Parçalar](render_parcalar.png)
 
+Dış görünüş: beyaz gövde ve arka yüz, arka kenarda altın halka, hardal altını bantlar, siyah YILDIRIMHAN yazıları, dört nozul artı (+)
+dizilişinde, nozul dışlarında boyuna oluklar. Stand üzerinde en alttaki nozul tabandan yaklaşık 3 mm yukarıdadır.
+
 ## Klasörler
 
 | Klasör | İçerik |
@@ -67,7 +70,8 @@ D kesitli geçmeler tek yönde girer (düz yüz düz yüze).
 | Direk → yuva (alttan) | 5,2 mm |
 
 1. Yapıştırmadan önce boya. Geçme yüzlerine boya sürme.
-2. Motorları `2a`nın arkasındaki dört deliğe tak.
+2. Motorları `2a`nın arkasındaki dört deliğe tak. Delikler artı (+) dizilişindedir: biri yazılı yüz tarafında,
+   biri karşısında, ikisi yanlarda.
 3. `4_govde_pimi`ni `2a` yuvasına sok.
 4. `2b`yi pime geçir; yazılar aynı hizaya gelir.
 5. Burnu `2b`nin pimine tak.
