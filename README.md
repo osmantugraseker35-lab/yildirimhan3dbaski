@@ -52,14 +52,14 @@ STL'ler basım yönünde kayıtlıdır; hiçbirinde destek gerekmez.
 | `6c_ayak_on_yuva.stl` | 1 | yuva altı | yok |
 
 Öneriler (0,4 mm uç): 0,12 mm katman, ayaklar %100 doluluk, motorlar yavaş; motor ve direklerde
-kenarlık (brim) işe yarar.
+kenarlık (brim) işe yarar. `2a` ve `2b` de dar ve yüksektir (55 ve 67 mm, taban 14 mm), onlarda da kenarlık kullan.
 
 ## Montaj
 
 ![Geçmeler](render_montaj.png)
 
 Her parçanın yeri bellidir: pim veya direk ucu yuvasına girer, dibe dayanınca yerine oturmuştur.
-D kesitli geçmeler tek yönde girer (düz yüz düz yüze).
+D kesitli geçmeler tek yönde girer (düz yüz düz yüze). Ayak direklerinin uçlarında bir köşe de kırıktır, direk düz yüzü öne bakarken girmez. Girmiyorsa zorlama, yönünü kontrol et.
 
 | Geçme | Giriş derinliği |
 |---|---|

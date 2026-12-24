@@ -507,6 +507,7 @@ Z_T = 1.2                     # taban soketinin dibi (etikete 0.9 mm kalir)
 Z_J = Z_T + SOK               # taban bileziginin ustu (soket agzi)
 ET_D = 0.3                    # etiket derinligi
 OTS_H = 0.4                   # imza kabartmasi
+YAN = 1.1                     # direk uclarindaki ikinci duzlugun eksene uzakligi; ters takilmasin diye
 # yazilar izleyiciye (-Y) baksin: once Z etrafinda -90, sonra Y etrafinda (90-ANG)
 Rm = (Matrix.Rotation(math.pi / 2 - ANG, 4, 'Y') @ Matrix.Rotation(-math.pi / 2, 4, 'Z'))
 # stand yuksekligi motorlar 45 derecede ve sirtsizken hesaplanan haliyle kalir
@@ -568,6 +569,13 @@ def d_parca(x, kesitler):
     o.data.transform(Matrix.Translation((x, 0, 0)))
     return o
 
+def yan_duz(o, x, aci, c, z0, z1):
+    """direk ekseninden aci yonunde c'den disarida kalani z0..z1 arasinda keser"""
+    k = box_mesh("yan", (4, 8, z1 - z0), (c + 2, 0, (z0 + z1) / 2))
+    k.data.transform(Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(aci), 4, 'Z'))
+    boolean(o, k, 'DIFFERENCE'); bpy.data.objects.remove(k, do_unlink=True)
+    return o
+
 oyuk_agac = BVHTree.FromPolygons([v.co for v in cut.data.vertices], [list(f.vertices) for f in cut.data.polygons])
 def oluk_dibi(x):
     """soket ayak izinin ustunde fuze olugunun en alcak noktasi"""
@@ -590,12 +598,15 @@ for i, (s, yazi) in enumerate(((LZ, "ARKA"), (EXT + seg_z(7, 0.25), "ON"))):
     clean(kanat)
     taban = birlestir(AYAKLAR[3 * i], [box_mesh("ayak_taban", (17, 39, FOOT_T), (A.x, 0, FOOT_T / 2)),
                                        box_mesh("ayak_kenar", (18, 40, 0.8), (A.x, 0, 0.4)), bilezik, kanat],
-                      [d_parca(A.x, [(Z_T, PAY), (Z_J - 0.3, PAY), (Z_J, PAY + 0.3), (Z_J + 0.3, PAY), (Z_J + 12, PAY)]),
+                      [yan_duz(d_parca(A.x, [(Z_T, PAY), (Z_J - 0.3, PAY), (Z_J, PAY + 0.3), (Z_J + 0.3, PAY), (Z_J + 12, PAY)]), A.x, 300, YAN + PAY, Z_T - 1, Z_J + 0.15),
                        etiket(yazi, 20 if arka else 11, (0, 0, -1), (0, 1, 0), (A.x, 0, 0))])
-    direk = birlestir(AYAKLAR[3 * i + 1], [d_parca(A.x, [(Z_T, -0.3), (Z_T + 0.3, 0), (tavan - 0.3, 0), (tavan, -0.3)])],
+    mil = d_parca(A.x, [(Z_T, -0.3), (Z_T + 0.3, 0), (tavan - 0.3, 0), (tavan, -0.3)])
+    yan_duz(mil, A.x, 300, YAN, Z_T - 1, Z_J + 0.3)
+    yan_duz(mil, A.x, 240, YAN, sad_b - 0.3, tavan + 1)
+    direk = birlestir(AYAKLAR[3 * i + 1], [mil],
                       [etiket(yazi, 9 if arka else 4.6, (0, 1, 0), (0, 0, 1), (A.x, POST_F, (Z_J + sad_b) / 2))])
     yuva = birlestir(AYAKLAR[3 * i + 2], [box_mesh("yuva", (12.0, 2 * R + 8.4, top - sad_b), (A.x, 0, (top + sad_b) / 2))],
-                     [cut, d_parca(A.x, [(sad_b - 1, PAY + 0.3), (sad_b, PAY + 0.3), (sad_b + 0.3, PAY), (tavan, PAY)]),
+                     [cut, yan_duz(d_parca(A.x, [(sad_b - 1, PAY + 0.3), (sad_b, PAY + 0.3), (sad_b + 0.3, PAY), (tavan, PAY)]), A.x, 240, YAN + PAY, sad_b - 0.15, tavan + 1),
                       etiket(yazi, 9.5 if arka else 5.2, (0, 1, 0), (-1, 0, 0), (A.x, R + 4.2, (sad_b + top) / 2))])
     if not arka:   # on tabanda izleyiciye gore sag alt koseye (kenarlardan 2 mm) kabartma OTS; font yerine cubuk harf
         w, h, t, m = 1.4, 2.0, 0.4, 0.8
