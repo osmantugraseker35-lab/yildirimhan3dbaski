@@ -600,11 +600,13 @@ for i, (s, yazi) in enumerate(((LZ, "ARKA"), (EXT + seg_z(7, 0.25), "ON"))):
                                        box_mesh("ayak_kenar", (18, 40, 0.8), (A.x, 0, 0.4)), bilezik, kanat],
                       [yan_duz(d_parca(A.x, [(Z_T, PAY), (Z_J - 0.3, PAY), (Z_J, PAY + 0.3), (Z_J + 0.3, PAY), (Z_J + 12, PAY)]), A.x, 300, YAN + PAY, Z_T - 1, Z_J + 0.15),
                        etiket(yazi, 20 if arka else 11, (0, 0, -1), (0, 1, 0), (A.x, 0, 0))])
+    yazi_z0 = FOOT_T + 8.5 if arka else Z_J      # arka direkte yazi taban kanadinin ustunde kalsin
+    print('DIREK', yazi, round(yazi_z0, 2), round(sad_b, 2))
     mil = d_parca(A.x, [(Z_T, -0.3), (Z_T + 0.3, 0), (tavan - 0.3, 0), (tavan, -0.3)])
     yan_duz(mil, A.x, 300, YAN, Z_T - 1, Z_J + 0.3)
     yan_duz(mil, A.x, 240, YAN, sad_b - 0.3, tavan + 1)
     direk = birlestir(AYAKLAR[3 * i + 1], [mil],
-                      [etiket(yazi, 9 if arka else 4.6, (0, 1, 0), (0, 0, 1), (A.x, POST_F, (Z_J + sad_b) / 2))])
+                      [etiket(yazi, 6.4 if arka else 4.6, (0, 1, 0), (0, 0, 1), (A.x, POST_F, (yazi_z0 + sad_b) / 2))])
     yuva = birlestir(AYAKLAR[3 * i + 2], [box_mesh("yuva", (12.0, 2 * R + 8.4, top - sad_b), (A.x, 0, (top + sad_b) / 2))],
                      [cut, yan_duz(d_parca(A.x, [(sad_b - 1, PAY + 0.3), (sad_b, PAY + 0.3), (sad_b + 0.3, PAY), (tavan, PAY)]), A.x, 240, YAN + PAY, sad_b - 0.15, tavan + 1),
                       etiket(yazi, 9.5 if arka else 5.2, (0, 1, 0), (-1, 0, 0), (A.x, R + 4.2, (sad_b + top) / 2))])
