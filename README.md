@@ -13,7 +13,7 @@ Python scriptiyle (`yildirimhan.py`) üretilir; standıyla birlikte sergilemek i
 
 ## Ölçüler
 
-- Füze boyu: **152 mm** (motorlar dahil), gövde çapı **13 mm**
+- Füze boyu: **157,5 mm** (motorlar dahil), gövde çapı **13 mm**
 - Stand: iki ayak (arka 32 mm, ön 55 mm), füze 25° eğik durur
 - Arka ayağın yuvasında bir bandın oturduğu oluk vardır; füze kaymaz, yukarı kaldırınca çıkar
 - Ön ayağın tabanında, izleyici tarafının sağ köşesinde küçük kabartma "OTS" imzası vardır

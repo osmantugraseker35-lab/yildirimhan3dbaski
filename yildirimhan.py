@@ -23,7 +23,7 @@ TOTAL = 150.0
 R = 6.5                 # govde yaricapi (cap 13 mm) - fotograf: govde ~9 cap
 K = R / 7.5             # motor/arka perde olcegi
 SEG = 160
-NOSE_L = 13.5            # fotograf: burun ~1 cap
+NOSE_L = 19.0            # fotograf: bant ortasindan uca ~1.35 cap
 PIN_R, PIN_L = 2.95, 9.6     # D kesitli gecme pimi (govde ortasi ve burun)
 PIN_F = 1.8                  # D duzlugunun eksene uzakligi (yatik basimda taban)
 GAP = 0.1                    # gecme boslugu (her yandan)
@@ -320,7 +320,7 @@ for P, w, rot in mounts:
     for j in range(8):                        # flans civatalari
         aa = 2 * math.pi * j / 8
         bolt = revolve("civata", [(0, -0.3), (0.2, -0.3), (0.2, 0.3), (0, 0.3)], seg=12)
-        place(bolt, rot, P + rot @ Vector((2.45 * K * math.cos(aa), 2.45 * K * math.sin(aa), 0)))
+        place(bolt, rot, P + rot @ Vector((2.55 * K * math.cos(aa), 2.55 * K * math.sin(aa), 0)))
         aft_parts.append(bolt)
 hub = revolve("merkez", [(0, -1.4), (1.1, -1.4), (1.4, -1.0), (1.4, 0.4), (0, 0.4)], seg=64)
 aft_parts.append(hub)
@@ -771,7 +771,7 @@ def shot(fname, loc, target, lens=85, ortho=None, res=(1000, 1400)):
 for lg in legs: lg.hide_render = True
 shot("render_on.png", (220, 0, TOTAL / 2), (0, 0, TOTAL / 2), ortho=TOTAL + 8)
 shot("render_yazi.png", (55, -5, EXT + TZ6 + 8), (0, 0, EXT + TZ6), lens=85, res=(1200, 900))
-shot("render_burun.png", (45, 10, EXT + BODY_L + 10), (0, 0, EXT + BODY_L + 6), lens=85, res=(1200, 900))
+shot("render_burun.png", (68, 15, EXT + BODY_L + 14), (0, 0, EXT + BODY_L + 9), lens=85, res=(1200, 900))
 for k in range(4):   # 4 yandan kontrol: her yonde cerceveler var mi
     a = math.radians(90 * k)
     shot(f"kontrol_{90*k:03d}.png", (220 * math.cos(a), 220 * math.sin(a), TOTAL / 2), (0, 0, TOTAL / 2),
@@ -880,6 +880,7 @@ for o in bpy.context.view_layer.objects: o.select_set(o.type == 'MESH')
 yaz("0_yildirimhan_tamami")
 print("OBJ_OK")
 bpy.data.orphans_purge(do_recursive=True)
+sc.render.filepath = "//render.png"
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "yildirimhan.blend"), compress=True)
 if os.path.exists(os.path.join(OUT, "yildirimhan.blend1")): os.remove(os.path.join(OUT, "yildirimhan.blend1"))
 print("BITTI")
