@@ -1,5 +1,7 @@
 # Yıldırımhan – 3D Baskı Sergi Maketi
 
+> **Baskı öncesi** · [Güncel parça ayarları ve 3MF dosyaları](BASKI.md). Aşağıdaki yön, destek veya kenarlık önerileri farklıysa güncel tabloyu kullanın.
+
 SAHA 2026 fuarında sergilenen Yıldırımhan kıtalararası balistik füze maketinin
 küçültülmüş, 3D yazıcıyla basılabilir hobi modeli. Model tamamen Blender'da
 Python scriptiyle (`yildirimhan.py`) üretilir; standıyla birlikte sergilemek için hazırlanmıştır.
