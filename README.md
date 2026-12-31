@@ -45,7 +45,7 @@ layout, lengthwise grooves on the outside of the nozzles. On the stand the lowes
 
 ## Print parts (`renksiz_STL/`)
 
-The STLs are saved in print orientation; none of them needs support.
+The STLs are saved in print orientation; supports on only for `5a_ayak_arka_taban`, off for all other parts ([BASKI.md](BASKI.md)).
 
 | File | Qty | Face on the bed | Support |
 |---|---|---|---|
@@ -54,7 +54,7 @@ The STLs are saved in print orientation; none of them needs support.
 | `2b_govde_ust.stl` | 1 | cut face, nose pin up | none |
 | `3_motor_x4.stl` | **4** | nozzle mouth | none |
 | `4_govde_pimi.stl` | 1 | D flat (lying down) | none |
-| `5a_ayak_arka_taban.stl` | 1 | bottom of base | none |
+| `5a_ayak_arka_taban.stl` | 1 | bottom of base | on |
 | `5b_ayak_arka_direk.stl` | 1 | rear flat (lying down) | none |
 | `5c_ayak_arka_yuva.stl` | 1 | bottom of cradle | none |
 | `6a_ayak_on_taban.stl` | 1 | bottom of base | none |
@@ -152,7 +152,7 @@ dizilişinde, nozul dışlarında boyuna oluklar. Stand üzerinde en alttaki noz
 
 ## Baskı parçaları (`renksiz_STL/`)
 
-STL'ler basım yönünde kayıtlıdır; hiçbirinde destek gerekmez.
+STL'ler basım yönünde kayıtlıdır; destek yalnız `5a_ayak_arka_taban` için açık, diğer parçalarda kapalı ([BASKI.md](BASKI.md)).
 
 | Dosya | Adet | Tablaya gelen yüz | Destek |
 |---|---|---|---|
@@ -161,7 +161,7 @@ STL'ler basım yönünde kayıtlıdır; hiçbirinde destek gerekmez.
 | `2b_govde_ust.stl` | 1 | kesik yüz, burun pimi yukarıda | yok |
 | `3_motor_x4.stl` | **4** | nozul ağzı | yok |
 | `4_govde_pimi.stl` | 1 | D düzlüğü (yatık) | yok |
-| `5a_ayak_arka_taban.stl` | 1 | taban altı | yok |
+| `5a_ayak_arka_taban.stl` | 1 | taban altı | var |
 | `5b_ayak_arka_direk.stl` | 1 | arka düzlük (yatık) | yok |
 | `5c_ayak_arka_yuva.stl` | 1 | yuva altı | yok |
 | `6a_ayak_on_taban.stl` | 1 | taban altı | yok |
